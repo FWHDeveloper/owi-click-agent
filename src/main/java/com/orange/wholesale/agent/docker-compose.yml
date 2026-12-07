@@ -1,0 +1,37 @@
+version: '3.9'
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: owi-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+
+  backend-agent:
+    build: ./owi-click-agent
+    container_name: owi-spring-agent
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_AI_OLLAMA_BASE_URL=http://ollama:11434
+      - OWI_CLICK_API_URL=https://orange.com
+    volumes:
+      - ./data/vector-store:/app/data
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  frontend-angular:
+    build: ./owi-click-ui
+    container_name: owi-angular-ui
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend-agent
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
