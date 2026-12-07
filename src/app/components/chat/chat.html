@@ -1,0 +1,66 @@
+<div class="chat-container">
+  <!-- Header with Language Switcher & Model Selector -->
+  <div class="header">
+    <div>
+      <h1>{{ t().titlePrefix }} <span>{{ t().titleHighlight }}</span></h1>
+      <span class="badge">{{ t().badge }}</span>
+    </div>
+
+    <div class="header-controls">
+      <!-- EN / FR Language Toggle -->
+      <div class="lang-switch">
+        <button [class.active]="lang() === 'en'" (click)="switchLanguage('en')">EN</button>
+        <button [class.active]="lang() === 'fr'" (click)="switchLanguage('fr')">FR</button>
+      </div>
+
+      <!-- Ollama Model Selector -->
+      <select [ngModel]="selectedModel()" (ngModelChange)="selectedModel.set($event)" class="model-select">
+        @for (m of models(); track m) {
+          <option [value]="m">{{ m }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- Messages Feed -->
+  <div class="messages">
+    @for (msg of messages(); track $index) {
+      <div class="msg" [ngClass]="msg.sender">
+        <div>{{ msg.text }}</div>
+        @if (msg.meta) {
+          <div class="msg-meta">{{ msg.meta }}</div>
+        }
+      </div>
+    }
+    @if (isLoading()) {
+      <div class="typing">{{ t().typing }}</div>
+    }
+  </div>
+
+  <!-- Bilingual Quick Action Prompts -->
+  <div class="quick-actions">
+    @for (action of t().quickActions; track action.label) {
+      <button class="quick-btn" (click)="useQuickAction(action.prompt)">
+        {{ action.label }}
+      </button>
+    }
+    <label class="quick-btn upload-label">
+      {{ isUploading() ? t().uploading : t().uploadBtn }}
+      <input type="file" accept="application/pdf" (change)="onFileSelected($event)" hidden />
+    </label>
+  </div>
+
+  <!-- Input Area -->
+  <div class="input-area">
+    <input
+      type="text"
+      [ngModel]="userInput()"
+      (ngModelChange)="userInput.set($event)"
+      (keyup.enter)="sendMessage()"
+      [placeholder]="t().placeholder"
+    />
+    <button class="send" [disabled]="isLoading() || !userInput().trim()" (click)="sendMessage()">
+      {{ t().sendBtn }}
+    </button>
+  </div>
+</div>
